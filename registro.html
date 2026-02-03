@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Cuenta</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+</head>
+<body class="login-body">
+
+    <div class="login-container">
+        <h1>Crear Cuenta</h1>
+        
+        <div class="form-group">
+            <input type="text" id="reg-nombre" placeholder="Nombre completo">
+        </div>
+
+        <div class="form-group">
+            <input type="email" id="reg-correo" placeholder="Correo">
+        </div>
+        
+        <div class="form-group">
+            <input type="password" id="reg-pass" placeholder="Contraseña">
+        </div>
+
+        <div class="form-admin">
+            <input type="checkbox" id="reg-esAdmin">
+            <label for="reg-esAdmin">Es Administrador</label>
+        </div>
+
+        <button id="btn-registrar" class="btn-negro">Registrar</button>
+
+        <p class="txt-link">¿Ya tienes cuenta? <a href="login.html">Inicia sesión</a></p>
+    </div>
+
+    <script src="auth.js"></script>
+</body>
+</html>

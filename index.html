@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiInventario</title>
+    <link rel="stylesheet" href="style.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body class="app-body">
+
+    <div class="app-container">
+        
+        <header class="app-header">
+            <div class="user-block">
+                <h1>Hola, <span id="user-display">Usuario</span></h1>
+                <div id="user-role" class="admin-badge">Admin</div>
+            </div>
+
+            <button class="btn-logout-icon" onclick="cerrarSesion()">
+                <img src="https://cdn-icons-png.flaticon.com/512/1286/1286853.png" alt="Salir" width="30">
+            </button>
+        </header>
+
+        <main class="app-content">
+            
+            <section id="sec-inv" class="seccion-app" style="display: none;">
+                <span class="txt-label">Inv</span>
+                <h2 class="titulo-pantalla">Inventario</h2>
+                <div class="search-container">
+                    <img src="https://cdn-icons-png.flaticon.com/512/622/622669.png" class="search-icon">
+                    <input type="text" id="busqueda" class="input-app input-search" placeholder="Buscar por nombre..." onkeyup="filtrarProductos()">
+                </div>
+                <div id="lista-productos" class="lista-container"></div>
+            </section>
+
+            <section id="sec-añadir" class="seccion-app">
+                <span class="txt-label">Añadir</span>
+                <h2 class="titulo-pantalla">Agregar producto</h2>
+                <div class="form-container">
+                    <input type="text" id="prod-nombre" class="input-app" placeholder="Nombre del producto">
+                    <input type="number" id="prod-precio" class="input-app" placeholder="Precio (S/)">
+                    <input type="number" id="prod-stock" class="input-app" placeholder="Stock inicial">
+                    <button type="button" class="btn-guardar-app" onclick="guardarProducto()">Guardar</button>
+                </div>
+            </section>
+
+            <section id="sec-ingreso" class="seccion-app" style="display: none;">
+                <span class="txt-label">Carga</span>
+                <h2 class="titulo-pantalla">Ingreso de Mercancía</h2>
+                <div class="search-container">
+                    <img src="https://cdn-icons-png.flaticon.com/512/622/622669.png" class="search-icon">
+                    <input type="text" id="busqueda-ingreso" class="input-app input-search" placeholder="Buscar producto..." onkeyup="filtrarIngreso()">
+                </div>
+                <div id="lista-ingreso" class="lista-container"></div>
+            </section>
+
+            <section id="sec-ventas" class="seccion-app" style="display: none;">
+                <span class="txt-label">Punto de Venta</span>
+                <h2 class="titulo-pantalla">Realizar Venta</h2>
+                <div class="search-container">
+                    <img src="https://cdn-icons-png.flaticon.com/512/622/622669.png" class="search-icon">
+                    <input type="text" id="busqueda-ventas" class="input-app input-search" placeholder="¿Qué vendes?" onkeyup="filtrarVentas()">
+                </div>
+                <div id="lista-ventas" class="lista-container"></div>
+            </section>
+
+            <section id="sec-historial" class="seccion-app" style="display: none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:10px;">
+                    <h2 class="titulo-pantalla">Historial</h2>
+                    <button class="btn-excel" onclick="exportarExcel()" style="background:#1b5e20; color:white; border:none; padding:8px 15px; border-radius:8px; font-weight:bold; cursor:pointer;">
+                        📊 Excel
+                    </button>
+                </div>
+
+                <div style="display: flex; gap: 10px; padding: 0 10px 15px 10px; align-items: center; justify-content: center;">
+                    <div style="display: flex; flex-direction: column;">
+                        <label style="font-size: 10px; color: #666; font-weight: bold;">DESDE:</label>
+                        <input type="date" id="fecha-inicio" style="border: 1px solid #ccc; border-radius: 5px; padding: 5px; font-size: 12px;">
+                    </div>
+                    <div style="display: flex; flex-direction: column;">
+                        <label style="font-size: 10px; color: #666; font-weight: bold;">HASTA:</label>
+                        <input type="date" id="fecha-fin" style="border: 1px solid #ccc; border-radius: 5px; padding: 5px; font-size: 12px;">
+                    </div>
+                </div>
+
+                <div class="search-container">
+                    <img src="https://cdn-icons-png.flaticon.com/512/622/622669.png" class="search-icon">
+                    <input type="text" id="busqueda-historial" class="input-app input-search" placeholder="Buscar en historial..." onkeyup="filtrarHistorial()">
+                </div>
+
+                <div id="contenedor-reportes"></div>
+            </section>
+
+        </main>
+
+<nav class="bottom-nav">
+    <div class="nav-item" onclick="mostrarSeccion('inv')">
+        <img src="https://cdn-icons-png.flaticon.com/512/151/151917.png" width="24">
+        <span>Inv</span>
+    </div>
+
+        <div class="nav-item" id="btn-nav-añadir" onclick="mostrarSeccion('añadir')">
+            <div class="plus-circle">+</div>
+            <span>Añadir</span>
+        </div>
+
+        <div class="nav-item" id="btn-nav-ingreso" onclick="mostrarSeccion('ingreso')">
+            <img src="https://cdn-icons-png.flaticon.com/512/3144/3144456.png" width="24">
+            <span>Ingreso</span>
+        </div>
+
+        <div class="nav-item" onclick="mostrarSeccion('ventas')">
+            <img src="https://cdn-icons-png.flaticon.com/512/1170/1170678.png" width="24">
+            <span>Ventas</span>
+        </div>
+
+        <div class="nav-item" onclick="mostrarSeccion('historial')">
+            <img src="https://cdn-icons-png.flaticon.com/512/2666/2666505.png" width="24">
+            <span>Historial</span>
+        </div>
+    </nav>
+
+        <div id="modal-editar" class="modal-overlay" style="display: none;">
+            <div class="modal-content">
+                <h3>Editar Producto</h3>
+                <input type="hidden" id="edit-id">
+                <input type="text" id="edit-nombre" class="input-app" placeholder="Nombre">
+                <input type="number" id="edit-precio" class="input-app" placeholder="Precio">
+                <input type="number" id="edit-stock" class="input-app" placeholder="Stock">
+                <div class="modal-buttons">
+                    <button type="button" class="btn-guardar-app" onclick="actualizarCambios()">Guardar</button>
+                    <button type="button" class="btn-cancelar" onclick="cerrarModal()">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="modal-ingreso" class="modal-overlay" style="display: none;">
+            <div class="modal-content">
+                <h3>Ingresar Mercancía</h3>
+                <p id="ingreso-nombre-label" style="font-weight: bold;"></p>
+                <input type="hidden" id="ingreso-id">
+                <input type="hidden" id="ingreso-stock-actual">
+                <input type="number" id="ingreso-cantidad" class="input-app" placeholder="Cantidad">
+                <div class="modal-buttons">
+                    <button type="button" class="btn-guardar-app" onclick="confirmarIngreso()">Sumar</button>
+                    <button type="button" class="btn-cancelar" onclick="cerrarModalIngreso()">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="modal-venta" class="modal-overlay" style="display: none;">
+            <div class="modal-content">
+                <h3 id="venta-nombre-label">Producto</h3>
+                <p id="venta-precio-label" style="color: #2e7d32; font-weight: bold;"></p>
+                <p id="venta-stock-label" style="font-size: 0.8rem; color: #888;"></p>
+                
+                <input type="hidden" id="venta-id">
+                <input type="hidden" id="venta-stock-actual">
+                <input type="hidden" id="venta-precio-unitario">
+                
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <input type="number" id="venta-cantidad" class="input-app" placeholder="Cant." oninput="calcularVuelto()">
+                    <input type="number" id="venta-pago" class="input-app" placeholder="Pago con S/" oninput="calcularVuelto()">
+                </div>
+                <div id="vuelto-display" style="margin: 15px 0; font-weight: bold; text-align: center; min-height: 40px;"></div>
+                
+                <div class="modal-buttons">
+                    <button type="button" id="btn-confirmar-venta" class="btn-guardar-app" onclick="procesarVenta()" disabled style="background:#ccc;">Confirmar Venta</button>
+                    <button type="button" class="btn-cancelar" onclick="cerrarModalVenta()">Cerrar</button>
+                </div>
+            </div>
+        </div>
+
+    </div> 
+    <script src="script.js"></script>
+</body>
+</html>

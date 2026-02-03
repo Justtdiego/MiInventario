@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+</head>
+<body class="login-body">
+
+    <div class="login-container">
+        <h1>Iniciar Sesión</h1>
+        
+        <div class="form-group">
+            <input type="email" id="login-correo" placeholder="Correo">
+        </div>
+        
+        <div class="form-group">
+            <input type="password" id="login-pass" placeholder="Contraseña">
+        </div>
+
+        <button id="btn-entrar" class="btn-negro">Entrar</button>
+
+        <p class="txt-link">
+            ¿No tienes cuenta? <a href="registro.html">Regístrate</a>
+        </p>
+    </div>
+
+    <script src="auth.js"></script>
+</body>
+</html>
